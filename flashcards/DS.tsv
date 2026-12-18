@@ -1,0 +1,20 @@
+What is etcd?	A distributed, strongly consistent key-value store for small, critical data (config, service discovery, coordination state).	DS etcd
+What kind of data is etcd meant to store?	Small, critical data: config, service discovery info, coordination state.	DS etcd
+Where does Kubernetes keep all of its cluster state?	In etcd.	DS etcd kubernetes
+In CAP terms, what kind of system is etcd?	CP: it chooses consistency over availability.	DS etcd cap
+What are etcd's two main building blocks?	Raft (consensus) and bbolt (storage).	DS etcd
+What is Raft's job in etcd?	Consensus: leader election + log replication. It decides the order of writes.	DS etcd raft
+What is bbolt's job in etcd?	Storage: an embedded B+tree key-value store on disk. It stores the result of committed writes.	DS etcd bbolt
+One-line summary of Raft vs bbolt in etcd?	Raft decides the order of writes. bbolt stores the result.	DS etcd raft bbolt
+In Raft, what roles do nodes have?	One leader; all others are followers.	DS etcd raft
+In Raft, which node handles writes?	All writes go through the leader.	DS etcd raft
+When is a write committed in Raft?	When the leader has replicated it to a majority (quorum) of nodes.	DS etcd raft quorum
+What happens in Raft if the leader dies?	The followers elect a new leader.	DS etcd raft
+How many failures can an N-node Raft cluster tolerate?	(N-1)/2, e.g. 3 nodes → 1, 5 nodes → 2.	DS etcd raft quorum
+Why use odd cluster sizes (3, 5, 7) for etcd?	Tolerance is (N-1)/2, so adding a node to make an even count adds no extra fault tolerance (4 nodes still tolerates only 1).	DS etcd raft quorum
+What is bbolt?	A fork of BoltDB: an embedded key-value store backed by a B+tree in a single memory-mapped file.	DS etcd bbolt
+What data structure does bbolt use on disk?	A B+tree, in one memory-mapped file.	DS etcd bbolt
+What is bbolt's transaction/concurrency model?	ACID transactions with a single writer and many concurrent readers.	DS etcd bbolt
+When does data get written into bbolt?	Only after a Raft entry is committed; committed entries are applied into bbolt.	DS etcd raft bbolt
+Describe the etcd write flow in order.	1. Client sends write to leader<br>2. Leader replicates entry to followers<br>3. Quorum acks → entry committed<br>4. Leader applies entry to bbolt<br>5. Leader returns success to client	DS etcd raft bbolt
+When does the client get a success response for an etcd write?	After the entry is committed (quorum acked) and applied to bbolt.	DS etcd raft
