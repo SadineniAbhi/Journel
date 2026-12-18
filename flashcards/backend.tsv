@@ -1,0 +1,34 @@
+What is the dual write problem?	Writing to two independent systems as one logical operation when no transaction spans both, so a failure between the writes leaves them inconsistent.	backend dual-write
+Where does the dual write problem show up in Deploy Helper?	Committing a row to Postgres and pushing to GitHub (commit/branch/PR) in the same request.	backend dual-write deploy-helper
+Does changing the order of the two writes fix the dual write problem?	No. It only picks which failure you get: DB first → DB says done but GitHub has nothing; GitHub first → GitHub has a change the DB never saw.	backend dual-write
+Why is a timeout the worst failure in a dual write?	You don't know whether the remote write was applied, so a blind retry might apply it twice. Hence idempotency.	backend dual-write idempotency
+Why can't you use 2PC (two-phase commit) for Postgres + GitHub?	2PC needs both sides to support prepare/commit, and GitHub's API doesn't. 2PC is also slow and blocks if the coordinator dies.	backend dual-write 2pc
+What is the shared idea behind dual write solutions?	Make one system the source of truth, and do the second write reliably later, with retries.	backend dual-write
+What are two solutions to the dual write problem?	1. Outbox pattern<br>2. Durable execution (e.g. Temporal)	backend dual-write outbox temporal
+What delivery guarantee do both outbox and Temporal give, and what does that force?	At-least-once. The second write (e.g. GitHub) must be idempotent.	backend dual-write idempotency
+What is the core idea of the outbox pattern?	Write the business change and an outbox event row in the same DB transaction. A separate relay reads the events and performs the external write later, retrying.	backend outbox
+Outbox pattern: one table or one transaction?	One database, one transaction, usually two tables (business table + outbox table). Atomicity comes from the shared transaction.	backend outbox
+Why is an outbox relay at-least-once?	If it crashes after the external call succeeds but before marking the event sent, it sends the event again.	backend outbox idempotency
+How can the GitHub step be made idempotent?	Deterministic names (e.g. branch helper/deploy-<id>), check-before-create, and carry the deploy/event id as an idempotency key.	backend outbox idempotency github
+What is the main downside of a polling outbox relay?	Repeated queries for unsent rows put load on the DB, even when nothing is new.	backend outbox
+Cheap fixes for outbox polling load (no new infra)?	Partial index on unsent rows, FOR UPDATE SKIP LOCKED for many workers, LISTEN/NOTIFY instead of a tight loop, delete/archive sent rows.	backend outbox postgres
+What does SELECT ... FOR UPDATE SKIP LOCKED give an outbox relay?	Several workers can poll at once without processing the same row twice.	backend outbox postgres
+What is Debezium?	A change data capture (CDC) tool that reads a database's change log (Postgres WAL via a logical replication slot) and publishes each change as an event to Kafka.	backend outbox debezium cdc
+Why does Debezium reduce DB load vs polling?	It tails the WAL, which is written anyway, instead of repeatedly querying the table.	backend outbox debezium cdc
+What are the costs of Debezium-based outbox?	Extra infra (Kafka, Kafka Connect, Debezium); replication slot can make Postgres retain WAL and fill disk if Debezium stops; still at-least-once.	backend outbox debezium
+What is the replication slot risk with Debezium?	If Debezium stops consuming, Postgres keeps WAL for the slot and the disk can fill up. Alert on slot lag.	backend outbox debezium postgres
+What is Temporal?	A durable execution framework: you write normal-looking code and it runs to completion despite crashes, restarts, and failed calls, resuming from recorded history.	backend temporal
+What are the two kinds of code in Temporal?	Workflows (deterministic orchestration) and Activities (side effects, retried automatically).	backend temporal
+What rule must Temporal workflow code follow?	It must be deterministic: no direct I/O, random, or now(). Use Temporal APIs for those.	backend temporal
+What rule must Temporal activities follow?	They must be idempotent, because they are retried (at-least-once).	backend temporal idempotency
+How does Temporal resume after a worker crash?	Another worker replays the workflow's event history, skips already-completed activities, and retries only the unfinished one.	backend temporal
+Does Temporal give exactly-once execution?	No. Activities are at-least-once; only the workflow as a whole is guaranteed to finish (or fail explicitly).	backend temporal idempotency
+How can you accidentally recreate a dual write with Temporal?	Commit to Postgres in the API handler, then call startWorkflow: that's two independent systems again.	backend temporal dual-write
+How do you avoid the dual write when starting a Temporal workflow?	Put the DB write inside the workflow as an activity, use a deterministic workflow id so retrying start is safe (set the id reuse policy to reject duplicates if it must hold after the workflow closes), or start the workflow from an outbox row.	backend temporal dual-write
+When does Temporal pay off over the outbox pattern?	Multi-step flows with waits, retries, compensation (sagas) and the need for per-workflow visibility. Outbox fits "one write, then propagate".	backend temporal outbox
+Does Temporal reject a duplicate workflow id after the first workflow has closed?	Not by default. A duplicate is rejected while one is running; after it closes the default reuse policy allows a new run. Set the policy to reject duplicates if needed.	backend temporal
+Is a Temporal workflow retried like an activity?	No. Workflows are replayed: the code re-runs but completed activities return recorded results. Activities are what get retried by default.	backend temporal
+Why must Temporal workflow code be deterministic?	Because recovery replays it against the event history; different decisions on replay would not match the recorded history.	backend temporal
+What Postgres setting does Debezium need?	wal_level = logical (it reads changes via logical decoding through a replication slot).	backend outbox debezium postgres
+Why capture the outbox table with Debezium instead of the business table directly?	Capturing business tables couples consumers to your internal schema; the outbox table is an explicit event contract (Debezium's Outbox Event Router).	backend outbox debezium
+How do you limit WAL buildup from a stalled replication slot?	Alert on slot lag and set max_slot_wal_keep_size (Postgres 13+).	backend outbox debezium postgres
