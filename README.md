@@ -27,6 +27,8 @@ the related note or section.
 
 ### Distributed systems
 
+- [CAP theorem](distributed-systems/cap-theorem.md): pick C or A when
+  the network partitions
 - [etcd](distributed-systems/etcd.md): Raft + bbolt, the write flow
 - [Kafka](distributed-systems/kafka.md): *(stub)*
 

@@ -18,3 +18,15 @@ What is bbolt's transaction/concurrency model?	ACID transactions with a single w
 When does data get written into bbolt?	Only after a Raft entry is committed; committed entries are applied into bbolt.	distributed-systems etcd raft bbolt
 Describe the etcd write flow in order.	1. Client sends write to leader<br>2. Leader replicates entry to followers<br>3. Quorum acks → entry committed<br>4. Leader applies entry to bbolt<br>5. Leader returns success to client	distributed-systems etcd raft bbolt
 When does the client get a success response for an etcd write?	After the entry is committed (quorum acked) and applied to bbolt.	distributed-systems etcd raft
+What does the CAP theorem say?	When a network partition happens, a distributed system must choose between consistency and availability.	distributed-systems cap
+What does C (consistency) mean in CAP?	Every read gets the most recent write, or an error.	distributed-systems cap
+What does A (availability) mean in CAP?	Every request gets a non-error response, though it might be stale.	distributed-systems cap
+What does P (partition tolerance) mean in CAP?	The system keeps working even when the network between nodes breaks and messages are lost.	distributed-systems cap
+What is a network partition?	A network failure where nodes are still running but some can't communicate with others. Different from a node crash.	distributed-systems cap
+Why isn't P really optional in a distributed system?	Network partitions will happen, so the real choice is between CP and AP.	distributed-systems cap
+Can a system be both consistent and available when there is no partition?	Yes. The C vs A trade-off only applies while the network is partitioned.	distributed-systems cap
+What does a CP system do during a partition?	Refuses or errors out rather than return stale data (e.g. etcd, ZooKeeper).	distributed-systems cap
+What does an AP system do during a partition?	Keeps answering, even if the data might be stale (e.g. Cassandra).	distributed-systems cap
+Why can't a system have C, A and P at once?	During a partition, a node that can't hear about a new write must either answer with stale data (losing C) or refuse/wait (losing A).	distributed-systems cap
+Does Google Spanner beat the CAP theorem?	No. It's CP, but partitions on Google's private network are so rare that it's almost always available, so it looks like CA.	distributed-systems cap spanner
+What is Spanner's TrueTime for?	Tightly synchronised timestamps (GPS + atomic clocks) to order transactions globally. It does not get around CAP.	distributed-systems spanner
