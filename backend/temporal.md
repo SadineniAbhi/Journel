@@ -84,33 +84,6 @@ push before the worker died, and then receives it again.
 [idempotency](dual-write-problem.md#idempotency): deterministic branch
 names, check before create, carry the deploy id as an idempotency key.
 
-> **Correction to my first draft:** I wrote "it needs only promission". I
-> think I meant: Temporal only *promises* at-least-once. The workflow
-> itself is guaranteed to finish (or fail explicitly); each activity may
-> run more than once.
-
-## Trap: you can recreate the dual write
-
-If the API handler does this:
-
-```text
- 1. COMMIT row in Postgres
- 2. client.startWorkflow(...)      ← separate system, can fail
-```
-
-that is **another [dual write](dual-write-problem.md)** (Postgres +
-Temporal). Fixes:
-
-- Put the DB write **inside** the workflow as an activity, so the
-  handler only talks to Temporal; **or**
-- Use a **deterministic workflow id** (`deploy-<id>`) so retrying
-  `startWorkflow` is safe. Temporal rejects a second start while a
-  workflow with that id is **running**. After it **closes**, the default
-  id reuse policy *allows* a new run, so set the policy to reject
-  duplicates if you need that too; **or**
-- Start the workflow **from an [outbox](outbox-pattern.md)** row
-  (outbox + Temporal together).
-
 ## Outbox vs Temporal
 
 | | [Outbox](outbox-pattern.md) | Temporal |

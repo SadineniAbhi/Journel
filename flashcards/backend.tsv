@@ -22,10 +22,7 @@ What rule must Temporal workflow code follow?	It must be deterministic: no direc
 What rule must Temporal activities follow?	They must be idempotent, because they are retried (at-least-once).	backend temporal idempotency
 How does Temporal resume after a worker crash?	Another worker replays the workflow's event history, skips already-completed activities, and retries only the unfinished one.	backend temporal
 Does Temporal give exactly-once execution?	No. Activities are at-least-once; only the workflow as a whole is guaranteed to finish (or fail explicitly).	backend temporal idempotency
-How can you accidentally recreate a dual write with Temporal?	Commit to Postgres in the API handler, then call startWorkflow: that's two independent systems again.	backend temporal dual-write
-How do you avoid the dual write when starting a Temporal workflow?	Put the DB write inside the workflow as an activity, use a deterministic workflow id so retrying start is safe (set the id reuse policy to reject duplicates if it must hold after the workflow closes), or start the workflow from an outbox row.	backend temporal dual-write
 When does Temporal pay off over the outbox pattern?	Multi-step flows with waits, retries, compensation (sagas) and the need for per-workflow visibility. Outbox fits "one write, then propagate".	backend temporal outbox
-Does Temporal reject a duplicate workflow id after the first workflow has closed?	Not by default. A duplicate is rejected while one is running; after it closes the default reuse policy allows a new run. Set the policy to reject duplicates if needed.	backend temporal
 Is a Temporal workflow retried like an activity?	No. Workflows are replayed: the code re-runs but completed activities return recorded results. Activities are what get retried by default.	backend temporal
 Why must Temporal workflow code be deterministic?	Because recovery replays it against the event history; different decisions on replay would not match the recorded history.	backend temporal
 What Postgres setting does Debezium need?	wal_level = logical (it reads changes via logical decoding through a replication slot).	backend outbox debezium postgres
