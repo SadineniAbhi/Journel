@@ -80,12 +80,6 @@ Ways to make the GitHub write idempotent:
   check, e.g. the PR body or a commit trailer, so a duplicate is
   recognisable.
 
-## Why not just use a distributed transaction (2PC)?
-
-Two-phase commit needs **both** sides to support "prepare, then commit".
-GitHub's API doesn't. And even where 2PC is possible, it is slow and
-blocks when the coordinator dies. So it's off the table here.
-
 ## Solutions
 
 The shared idea: **make exactly one system the source of truth, and make
