@@ -38,6 +38,8 @@ the related note or section.
   kernel → initramfs → systemd
 - [Package managers](linux/package-managers.md): how pacman stores
   repo metadata, installed packages and downloaded files
+- [File permissions](linux/file_permissions.md): owners, groups, `rwx`,
+  `chmod`, setuid and how `sudo` works
 
 ## Flashcards
 

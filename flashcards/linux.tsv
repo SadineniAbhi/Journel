@@ -21,3 +21,21 @@ In a package's desc, what is CSIZE vs ISIZE?	CSIZE: compressed (download) size.<
 What is DEPENDS vs MAKEDEPENDS?	DEPENDS: needed at runtime.<br>MAKEDEPENDS: needed only to build the package.	linux package-managers pacman
 How does pacman verify a package?	The packager signs it with their private key (the .sig file). pacman checks the signature with the packager's public key from its keyring; if it fails, the install is refused.	linux package-managers pacman security
 Where does pacman keep the packagers' public keys?	In its keyring at /etc/pacman.d/gnupg, filled in by the archlinux-keyring package.	linux package-managers pacman security
+In ls -l output, what do the first character - / d / l mean?	-: regular file<br>d: directory<br>l: symbolic link	linux permissions
+In ls -l output, what are the two names after the link count (e.g. abhi abhi)?	First: the owner (user).<br>Second: the group.	linux permissions
+What is a Linux group for?	A set of users. Give the group a permission and every member gets it, so you share access by adding people to the group.	linux permissions groups
+How do you add a user to a group?	sudo usermod -aG groupname username	linux permissions groups
+How do you run docker without sudo?	Add yourself to the docker group (created when Docker is installed): sudo usermod -aG docker $USER	linux permissions groups docker
+In a permission string like rwxr-xr--, which rwx set belongs to whom?	1st: owner (user)<br>2nd: group<br>3rd: others	linux permissions
+What do r, w and x stand for?	read, write, execute	linux permissions
+What numeric value does each of r, w, x have in chmod?	r = 4, w = 2, x = 1. Add them for each of owner / group / others.	linux permissions chmod
+What does chmod 754 give?	owner rwx (7), group r-x (5), others r-- (4)	linux permissions chmod
+How do you change a file's owner and its group?	sudo chown username filename<br>sudo chgrp groupname filename	linux permissions
+What is sudo, as a file?	A binary (/usr/bin/sudo) owned by root with the setuid bit set (-rwsr-xr-x).	linux permissions sudo
+What does the s in rws (setuid bit) mean?	The program runs with the effective user ID of the file's owner, not the user who launched it.	linux permissions setuid
+Why does sudo run as root?	It is owned by root and has the setuid bit set, so it always runs with root's effective user ID.	linux permissions sudo setuid
+What does sudo actually do?	Checks whether you are allowed to run the command (per /etc/sudoers), and if so runs it.	linux permissions sudo
+Where is sudo configured?	/etc/sudoers	linux permissions sudo
+In /etc/sudoers, what does % in front of a name mean (e.g. %sudo)?	The rule applies to a group, not a user.	linux permissions sudo
+Break down the sudoers rule: root ALL=(ALL:ALL) ALL	root: who the rule applies to<br>1st ALL: on any host<br>(ALL:ALL): can run as any user : any group<br>last ALL: any command	linux permissions sudo
+Why use ALL for the host field in sudoers?	So the file is portable: a specific hostname makes the rule apply only on that machine.	linux permissions sudo
