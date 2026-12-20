@@ -10,3 +10,14 @@ What does systemd do when it starts at boot?	Activates the default target, which
 What lives in /boot?	The kernel (vmlinuz), the initramfs, and the bootloader config.	linux boot
 What command-line tool do you use to manage systemd services?	systemctl (e.g. systemctl status / start / enable).	linux systemd
 What does systemctl enable do?	Makes a service start automatically at boot.	linux systemd
+Which package managers are the defaults on Arch and on Ubuntu?	Arch: pacman.<br>Ubuntu / Debian: apt.	linux package-managers
+Why run update before installing a package?	The package manager keeps package metadata locally. Update refreshes it from the mirrors; without that it's stale and may point to versions that no longer exist.	linux package-managers
+What does /var/lib/pacman/sync hold?	The sync databases (core.db, extra.db): metadata of every package available in the repos.	linux package-managers pacman
+What is a pacman .db file?	A compressed tar archive with one folder per package, each holding a desc file of metadata.	linux package-managers pacman
+What does /var/lib/pacman/local hold?	One folder per installed package, with three files: desc, files, mtree.	linux package-managers pacman
+In pacman's local db, what are desc, files and mtree for?	desc: package metadata.<br>files: every installed file path, used on removal.<br>mtree: expected permissions, sizes and checksums, used to check install integrity.	linux package-managers pacman
+What does /var/cache/pacman/pkg hold?	The actual downloaded package files (.pkg.tar.zst) and their signatures (.sig).	linux package-managers pacman
+In a package's desc, what is CSIZE vs ISIZE?	CSIZE: compressed (download) size.<br>ISIZE: installed size.	linux package-managers pacman
+What is DEPENDS vs MAKEDEPENDS?	DEPENDS: needed at runtime.<br>MAKEDEPENDS: needed only to build the package.	linux package-managers pacman
+How does pacman verify a package?	The packager signs it with their private key (the .sig file). pacman checks the signature with the packager's public key from its keyring; if it fails, the install is refused.	linux package-managers pacman security
+Where does pacman keep the packagers' public keys?	In its keyring at /etc/pacman.d/gnupg, filled in by the archlinux-keyring package.	linux package-managers pacman security

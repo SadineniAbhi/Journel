@@ -36,6 +36,8 @@ the related note or section.
 
 - [How Linux boots](linux/boot-process.md): firmware → bootloader →
   kernel → initramfs → systemd
+- [Package managers](linux/package-managers.md): how pacman stores
+  repo metadata, installed packages and downloaded files
 
 ## Flashcards
 
