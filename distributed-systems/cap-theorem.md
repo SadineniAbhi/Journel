@@ -38,8 +38,6 @@ So every distributed system leans one way:
 
 ## Why you can't have all 3
 
-I wrote this note not knowing why, so here's the answer.
-
 ```text
         ┌────────┐       ✗ partition ✗       ┌────────┐
         │ Node A │ ─ ─ ─ ─ ─ ─ ╳ ─ ─ ─ ─ ─ ─ │ Node B │
@@ -57,16 +55,3 @@ options:
    stale, so it's **not consistent**.
 2. **Refuse or wait until the partition heals.** It stays
    **consistent**, but it's **not available**.
-
-No third option exists: node B can't return data it never received.
-
-## Spanner: does it beat CAP?
-
-Not really. Google Spanner is technically **CP**: if a partition
-happens, it chooses consistency. But it runs on Google's own private
-network, where partitions are so rare that in practice it is **almost
-always available**. So it looks like "CA".
-
-Spanner's special hardware (**TrueTime**: GPS and atomic clocks) is
-about something else. It gives tightly synchronised timestamps, which
-helps Spanner order transactions globally. It doesn't get around CAP.

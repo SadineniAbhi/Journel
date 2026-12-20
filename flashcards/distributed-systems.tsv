@@ -28,5 +28,3 @@ Can a system be both consistent and available when there is no partition?	Yes. T
 What does a CP system do during a partition?	Refuses or errors out rather than return stale data (e.g. etcd, ZooKeeper).	distributed-systems cap
 What does an AP system do during a partition?	Keeps answering, even if the data might be stale (e.g. Cassandra).	distributed-systems cap
 Why can't a system have C, A and P at once?	During a partition, a node that can't hear about a new write must either answer with stale data (losing C) or refuse/wait (losing A).	distributed-systems cap
-Does Google Spanner beat the CAP theorem?	No. It's CP, but partitions on Google's private network are so rare that it's almost always available, so it looks like CA.	distributed-systems cap spanner
-What is Spanner's TrueTime for?	Tightly synchronised timestamps (GPS + atomic clocks) to order transactions globally. It does not get around CAP.	distributed-systems spanner
