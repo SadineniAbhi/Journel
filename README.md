@@ -13,7 +13,7 @@ the related note or section.
 | [backend](backend/) | Backend patterns and reliability |
 | [distributed-systems](distributed-systems/) | Consensus, storage, messaging |
 | [kubernetes](kubernetes/) | *(empty for now)* |
-| [linux](linux/) | *(empty for now)* |
+| [linux](linux/) | How Linux works under the hood |
 | [postgres](postgres/) | *(empty for now)* |
 
 ### Backend
@@ -29,6 +29,11 @@ the related note or section.
 
 - [etcd](distributed-systems/etcd.md): Raft + bbolt, the write flow
 - [Kafka](distributed-systems/kafka.md): *(stub)*
+
+### Linux
+
+- [How Linux boots](linux/boot-process.md): firmware → bootloader →
+  kernel → initramfs → systemd
 
 ## Flashcards
 

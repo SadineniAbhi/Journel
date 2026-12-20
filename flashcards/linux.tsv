@@ -1,0 +1,12 @@
+What are the main stages of the Linux boot process, in order?	Firmware (POST) → bootloader → kernel → initramfs → systemd (PID 1) → login.	linux boot
+What is POST?	Power-On Self-Test: the firmware (BIOS/UEFI) checks that the hardware works before booting.	linux boot firmware
+What does the firmware start after POST?	The bootloader (e.g. GRUB or systemd-boot).	linux boot firmware
+Name two common Linux bootloaders.	GRUB and systemd-boot.	linux boot bootloader
+What does the bootloader load into memory?	The kernel and the initramfs.	linux boot bootloader
+What is the initramfs for?	A temporary root filesystem with the drivers and tools needed to find and mount the real root filesystem.	linux boot initramfs
+What happens after the initramfs mounts the real root filesystem?	The kernel switches over to the real root and starts systemd as PID 1.	linux boot initramfs
+What is PID 1 on most modern Linux systems?	systemd, the first userspace process.	linux boot systemd
+What does systemd do when it starts at boot?	Activates the default target, which starts all the services.	linux boot systemd
+What lives in /boot?	The kernel (vmlinuz), the initramfs, and the bootloader config.	linux boot
+What command-line tool do you use to manage systemd services?	systemctl (e.g. systemctl status / start / enable).	linux systemd
+What does systemctl enable do?	Makes a service start automatically at boot.	linux systemd
